@@ -5,9 +5,9 @@
 	},
 	"id": "edugamr.contador-seccion",
 	"name": "Contador de Sección (OBS)",
-	"version": "v1.0.0",
+	"version": "v1.1.0",
 	"developer": "EduGamr_",
-	"description": "Cuenta cuántas veces pasas un % del nivel y lo manda a un overlay de OBS.",
+	"description": "Cuenta cuántas veces pasas un % del nivel (overlay OBS) e íconos aleatorios por puntos de canal.",
 	"settings": {
 		"titulo-conteo": {
 			"type": "title",
@@ -73,6 +73,41 @@
 			"buttons": {
 				"open-folder": "Abrir carpeta del overlay",
 				"reset": "Reiniciar contador"
+			}
+		},
+		"titulo-random": {
+			"type": "title",
+			"name": "Íconos aleatorios (puntos de canal)"
+		},
+		"random-enabled": {
+			"type": "bool",
+			"name": "Activar íconos aleatorios",
+			"description": "Cuando llega un canje (archivo canjes.txt), el siguiente intento usa íconos y colores al azar.",
+			"default": true
+		},
+		"only-unlocked": {
+			"type": "bool",
+			"name": "Solo íconos desbloqueados",
+			"description": "Si está apagado, puede salir cualquier ícono del juego.",
+			"default": true
+		},
+		"restore-on-exit": {
+			"type": "bool",
+			"name": "Regresar mis íconos al salir del nivel",
+			"description": "Al salir del nivel vuelven tus íconos normales. Apágalo si quieres que los aleatorios se queden.",
+			"default": true
+		},
+		"random-notify": {
+			"type": "bool",
+			"name": "Aviso en el juego al recibir un canje",
+			"default": true
+		},
+		"random-buttons": {
+			"type": "button",
+			"buttons": {
+				"test": "Probar",
+				"restore": "Restaurar mis íconos",
+				"clear": "Vaciar cola"
 			}
 		}
 	}

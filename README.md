@@ -47,7 +47,7 @@ y si vuelves al 62% sigue donde lo dejaste. Se conserva al cerrar el juego.
    (Normalmente: `%LOCALAPPDATA%\GeometryDash\geode\mods\edugamr.contador-seccion\`)
 2. En OBS: **Fuentes → + → Navegador**.
 3. Marca **Archivo local** y selecciona `overlay.html` de esa carpeta.
-4. Tamaño recomendado: **420 × 200**. El fondo es transparente.
+4. Tamaño recomendado: **420 × 260**. El fondo es transparente.
 
 **Opciones en la URL:** si quieres usarlas, desmarca "Archivo local" y pega la ruta como URL, por ejemplo:
 `file:///C:/Users/TU_USUARIO/AppData/Local/GeometryDash/geode/mods/edugamr.contador-seccion/overlay.html?accent=ff3b6b&scale=1.3`
@@ -59,6 +59,7 @@ y si vuelves al 62% sigue donde lo dejaste. Se conserva al cerrar el juego.
 | `level=0` | Oculta el nombre del nivel |
 | `accent=ff3b6b` | Cambia el color principal |
 | `scale=1.5` | Lo hace más grande |
+| `random=0` | Oculta el aviso de íconos aleatorios |
 | `demo=1` | Datos falsos animados, para acomodarlo sin abrir el juego |
 
 > ⚠️ Con una URL `file:///`, algunas versiones de OBS bloquean la lectura del JSON. Si el overlay dice
@@ -75,6 +76,43 @@ y si vuelves al 62% sigue donde lo dejaste. Se conserva al cerrar el juego.
 - Si completas el nivel, también cuenta (útil con objetivo 100%).
 - Los niveles de plataforma se ignoran porque no tienen porcentaje.
 - "Hoy" e "Intentos" se reinician al cambiar de nivel o al reiniciar el juego. El total no.
+
+## Íconos aleatorios con puntos de canal (Twitch)
+
+Cuando alguien canjea la recompensa, **el siguiente intento** arranca con íconos y colores al azar
+(cubo, nave, bola, UFO, wave, robot, araña, swing y jetpack). Si llegan varios canjes, se forman en cola:
+uno por intento. El overlay muestra quién los canjeó y cuántos hay en cola.
+
+**Cómo llega el canje al juego:** cada canje agrega una línea al archivo `canjes.txt` en la carpeta del mod.
+El mod revisa ese archivo dos veces por segundo, lo vacía y aplica los canjes. Para escribir en ese archivo
+cuando alguien canjea, se usa **Streamer.bot** (gratis):
+
+1. Descarga Streamer.bot de https://streamer.bot, ábrelo y conecta tu cuenta de Twitch en **Platforms → Twitch → Accounts**.
+2. Crea la recompensa en Twitch (Panel de creador → Recompensas para espectadores → Puntos de canal →
+   Administrar recompensas → **Agregar recompensa personalizada**), por ejemplo "Íconos aleatorios".
+   Los puntos de canal requieren ser Afiliado o Partner.
+3. En Streamer.bot, en la pestaña **Actions**: clic derecho en la lista de acciones → **Add**, y ponle de nombre "GD íconos aleatorios".
+4. En **Triggers** (a la derecha): clic derecho → **Add → Twitch → Channel Reward → Reward Redemption** y elige tu recompensa.
+5. En **Sub-Actions**: clic derecho → **Add → Core → File → Write To File** y llénalo así:
+   - **File**: `C:\Users\TU_USUARIO\AppData\Local\GeometryDash\geode\mods\edugamr.contador-seccion\canjes.txt`
+   - **Text**: `%user%`
+   - Marca **Append**, y si aparece la opción de agregar salto de línea, márcala también.
+6. Prueba: canjea tu propia recompensa y muere o reinicia en un nivel.
+
+Opciones en la configuración del mod:
+
+| Opción | Para qué sirve |
+|---|---|
+| Activar íconos aleatorios | Apágalo para ignorar los canjes. |
+| Solo íconos desbloqueados | Si está apagado, puede salir cualquier ícono del juego. |
+| Regresar mis íconos al salir del nivel | Al salir del nivel vuelven tus íconos normales. |
+| Aviso en el juego | Notificación cuando llega un canje. |
+| Probar / Restaurar mis íconos / Vaciar cola | Botones para pruebas y para regresar tus íconos a mano. |
+
+Tus íconos originales se guardan antes del primer cambio. Si el juego se cierra a medio nivel, se restauran
+la próxima vez que llegues al menú principal (si "Regresar mis íconos al salir del nivel" está activado).
+
+> Los canjes que lleguen con el juego cerrado se descartan al abrirlo, para que no te salten de golpe.
 
 ## Personalizar el diseño
 
