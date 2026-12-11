@@ -5,7 +5,7 @@
 	},
 	"id": "edugamr.contador-seccion",
 	"name": "Contador de Sección (OBS)",
-	"version": "v1.1.1",
+	"version": "v1.1.2",
 	"developer": "EduGamr_",
 	"description": "Cuenta cuántas veces pasas un % del nivel (overlay OBS) e íconos aleatorios por puntos de canal.",
 	"settings": {

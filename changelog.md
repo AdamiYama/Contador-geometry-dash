@@ -1,3 +1,6 @@
+# v1.1.2
+- Avisos dentro del juego sin acentos (la fuente de GD no los muestra)
+
 # v1.1.1
 - Corrige que los íconos aleatorios no se aplicaban
 
