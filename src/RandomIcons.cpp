@@ -84,7 +84,7 @@ void pollTrigger() {
 
     if (!nuevos.empty() && Mod::get()->getSettingValue<bool>("random-notify")) {
         Notification::create(
-            fmt::format("{} canjeó íconos aleatorios (siguiente intento)", nuevos.back()),
+            fmt::format("{} canjeo iconos aleatorios (siguiente intento)", nuevos.back()),
             NotificationIcon::Info, 2.f
         )->show();
     }
@@ -218,14 +218,14 @@ void applyToPlayer(PlayerObject* p) {
 
 void restoreNow(bool notify) {
     if (!restoreBackup()) {
-        if (notify) Notification::create("No hay íconos que restaurar", NotificationIcon::Info, 1.f)->show();
+        if (notify) Notification::create("No hay iconos que restaurar", NotificationIcon::Info, 1.f)->show();
         return;
     }
     if (auto pl = PlayLayer::get()) {
         applyToPlayer(pl->m_player1);
         applyToPlayer(pl->m_player2);
     }
-    if (notify) Notification::create("Íconos restaurados", NotificationIcon::Success, 1.f)->show();
+    if (notify) Notification::create("Iconos restaurados", NotificationIcon::Success, 1.f)->show();
 }
 
 } // namespace
@@ -263,7 +263,7 @@ void random_icons::afterReset(PlayLayer* layer) {
     contador::writeOutput();
     log::info("Íconos aleatorios aplicados al jugador");
     if (Mod::get()->getSettingValue<bool>("random-notify")) {
-        Notification::create(fmt::format("Íconos aleatorios por {}", g_pendingBy), NotificationIcon::Success, 1.5f)->show();
+        Notification::create(fmt::format("Iconos aleatorios por {}", g_pendingBy), NotificationIcon::Success, 1.5f)->show();
     }
 }
 
@@ -304,7 +304,7 @@ $on_mod(Loaded) {
             g_queue.push_back("Prueba");
             updatePending();
             contador::writeOutput();
-            Notification::create("Íconos aleatorios en el siguiente intento", NotificationIcon::Info, 1.f)->show();
+            Notification::create("Iconos aleatorios en el siguiente intento", NotificationIcon::Info, 1.f)->show();
         }
         else if (buttonKey == "restore") {
             restoreNow(true);
