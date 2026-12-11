@@ -17,6 +17,7 @@
 #include <string_view>
 
 #include "OverlayHtml.hpp"
+#include "Shared.hpp"
 
 using namespace geode::prelude;
 
@@ -39,10 +40,8 @@ struct State {
 
 State g;
 
-long long nowMs() {
-    using namespace std::chrono;
-    return duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
-}
+using contador::nowMs;
+using contador::writeOutput;
 
 float targetPercent() {
     auto t = static_cast<float>(Mod::get()->getSettingValue<double>("target-percent"));
@@ -96,7 +95,24 @@ std::string fmtPct(float v) {
     return s;
 }
 
-void writeOutput() {
+void resetCounter() {
+    setCount(0);
+    g.sessionCount = 0;
+    g.attempts = 0;
+    g.best = 0.f;
+    g.lastHit = 0;
+    writeOutput();
+    Notification::create("Contador reiniciado", NotificationIcon::Info, 1.f)->show();
+}
+
+} // namespace
+
+long long contador::nowMs() {
+    using namespace std::chrono;
+    return duration_cast<milliseconds>(system_clock::now().time_since_epoch()).count();
+}
+
+void contador::writeOutput() {
     auto dir = Mod::get()->getSaveDir();
     int count = getCount();
     float target = targetPercent();
@@ -104,10 +120,12 @@ void writeOutput() {
     auto json = fmt::format(
         "{{\"inLevel\":{},\"active\":{},\"level\":\"{}\",\"levelId\":{},\"percent\":{:.2f},"
         "\"target\":{:.1f},\"count\":{},\"session\":{},\"attempts\":{},\"best\":{:.2f},"
-        "\"lastHit\":{},\"label\":\"{}\",\"updated\":{}}}",
+        "\"lastHit\":{},\"label\":\"{}\",\"randomBy\":\"{}\",\"randomAt\":{},"
+        "\"randomPending\":{},\"updated\":{}}}",
         g.inLevel, g.active, jsonEscape(g.levelName), g.levelId, g.percent,
         target, count, g.sessionCount, g.attempts, g.best,
-        g.lastHit, jsonEscape(Mod::get()->getSettingValue<std::string>("label")), nowMs()
+        g.lastHit, jsonEscape(Mod::get()->getSettingValue<std::string>("label")),
+        jsonEscape(contador::g_randomBy), contador::g_randomAt, contador::g_randomPending, nowMs()
     );
     if (file::writeString(dir / "contador.json", json).isErr()) {
         log::warn("No se pudo escribir contador.json");
@@ -128,17 +146,6 @@ void writeOutput() {
     g.lastWriteMs = nowMs();
 }
 
-void resetCounter() {
-    setCount(0);
-    g.sessionCount = 0;
-    g.attempts = 0;
-    g.best = 0.f;
-    g.lastHit = 0;
-    writeOutput();
-    Notification::create("Contador reiniciado", NotificationIcon::Info, 1.f)->show();
-}
-
-} // namespace
 
 class $modify(ContadorPlayLayer, PlayLayer) {
     struct Fields {
@@ -201,8 +208,10 @@ class $modify(ContadorPlayLayer, PlayLayer) {
     }
 
     void resetLevel() {
+        random_icons::beforeReset();
         PlayLayer::resetLevel();
         this->setupLevel();
+        random_icons::afterReset(this);
 
         float start = this->getCurrentPercent();
         m_fields->startPct = start;
@@ -224,6 +233,7 @@ class $modify(ContadorPlayLayer, PlayLayer) {
         g.active = this->countsHere();
 
         this->checkHit(pct);
+        random_icons::onUpdate();
 
         // Escribe como máximo ~10 veces por segundo y solo si cambió el porcentaje.
         int tenth = static_cast<int>(pct * 10.f);
@@ -244,6 +254,7 @@ class $modify(ContadorPlayLayer, PlayLayer) {
         g.active = false;
         g.percent = 0.f;
         writeOutput();
+        random_icons::onQuit();
         PlayLayer::onQuit();
     }
 };
@@ -254,6 +265,7 @@ $on_mod(Loaded) {
     // Deja el overlay listo en la carpeta del mod (no lo sobrescribe si ya existe,
     // así puedes personalizarlo; bórralo para que se regenere).
     auto overlayPath = dir / "overlay.html";
+    log::info("Carpeta del mod: {}", dir.string());
     if (!overlayPath.exists()) {
         if (file::writeString(overlayPath, overlay_html::get()).isErr()) {
             log::warn("No se pudo crear overlay.html");

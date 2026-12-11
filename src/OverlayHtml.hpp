@@ -47,6 +47,11 @@ namespace overlay_html {
   .pct { position: absolute; right: 0; top: -20px; font-size: 12px; font-weight: 800; opacity: .75; }
   .plus { position: absolute; right: 24px; top: 40px; font-family: 'Lilita One', sans-serif; font-size: 40px;
           color: var(--accent); text-shadow: 0 3px 0 #000; pointer-events: none; animation: rise 1.1s ease-out forwards; }
+  .rand { margin-top: 10px; padding: 6px 10px; border-radius: 10px; font-weight: 800; font-size: 14px;
+          background: linear-gradient(90deg, #ff3bd4, #7b5cff); box-shadow: 0 0 14px rgba(255,59,212,.6);
+          opacity: 0; transform: translateY(-6px); transition: opacity .3s, transform .3s; }
+  .rand.show { opacity: 1; transform: translateY(0); }
+  .queue { font-size: 12px; font-weight: 800; opacity: .8; margin-top: 4px; }
   .err { font-size: 13px; color: #ffb4b4; margin-top: 6px; display: none; }
   .hide { display: none !important; }
   @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.45); color: var(--accent); } 100% { transform: scale(1); } }
@@ -74,6 +79,8 @@ namespace overlay_html {
       <div class="marker" id="marker"></div>
       <div class="pct" id="pct">0%</div>
     </div>
+    <div class="rand hide" id="rand"></div>
+    <div class="queue hide" id="queue"></div>
     <div class="err" id="err">Esperando a Geometry Dash… (¿está el mod activo y el overlay en la carpeta del mod?)</div>
   </div>
 </div>
@@ -84,6 +91,7 @@ namespace overlay_html {
 //   ?level=0      oculta el nombre del nivel
 //   ?accent=ff3b6b  color principal (hex sin #)
 //   ?scale=1.5    tamaño
+//   ?random=0     oculta el aviso de íconos aleatorios
 //   ?demo=1       datos de prueba para acomodar el overlay sin abrir el juego
 const P = new URLSearchParams(location.search);
 const $ = id => document.getElementById(id);
@@ -93,7 +101,8 @@ if (P.get('level') === '0') $('level').classList.add('hide');
 if (P.get('accent')) document.documentElement.style.setProperty('--accent', '#' + P.get('accent').replace('#', ''));
 if (P.get('scale')) document.documentElement.style.setProperty('--scale', P.get('scale'));
 
-let last = null, hitTimer = null;
+const showRandom = P.get('random') !== '0';
+let last = null, hitTimer = null, randTimer = null;
 const fmtPct = v => (Math.round(v * 10) / 10).toString().replace(/\.0$/, '');
 
 function celebrate() {
@@ -124,6 +133,17 @@ function render(d) {
   $('pct').textContent = d.inLevel ? fmtPct(pct) + '%' : '';
   $('card').classList.toggle('idle', !d.inLevel || !d.active);
   if (last && d.lastHit && d.lastHit !== last.lastHit) celebrate();
+  if (showRandom && last && d.randomAt && d.randomAt !== last.randomAt) {
+    const r = $('rand');
+    r.textContent = '🎲 Íconos aleatorios por ' + (d.randomBy || 'alguien');
+    r.classList.remove('hide');
+    requestAnimationFrame(() => r.classList.add('show'));
+    clearTimeout(randTimer);
+    randTimer = setTimeout(() => { r.classList.remove('show'); setTimeout(() => r.classList.add('hide'), 300); }, 6000);
+  }
+  const q = d.randomPending || 0;
+  $('queue').textContent = q > 0 ? '🎲 En cola: ' + q + (q === 1 ? ' canje' : ' canjes') : '';
+  $('queue').classList.toggle('hide', !showRandom || q === 0);
   last = d;
 }
 
@@ -133,7 +153,8 @@ async function tick() {
     const txt = await r.text();
     render(JSON.parse(txt));
   } catch (e) {
-    // El archivo puede leerse justo mientras el juego lo escribe; se reintenta.
+    // El archivo puede leerse justo mientras el juego lo escribe; se re)OVL";
+        out += R"OVL(intenta.
     if (!last) $('err').style.display = 'block';
   }
   setTimeout(tick, 150);
@@ -146,7 +167,10 @@ function demo() {
   setInterval(() => {
     d.percent += 0.6;
     if (!counted && d.percent >= d.target) { counted = true; d.count++; d.session++; d.lastHit = Date.now(); }
-    if (d.percent > 85) { d.percent = 0; counted = false; d.attempts++; }
+    if (d.percent > 85) {
+      d.percent = 0; counted = false; d.attempts++;
+      if (d.attempts % 2 === 0) { d.randomAt = Date.now(); d.randomBy = 'ViewerDePrueba'; }
+    }
     d.best = Math.max(d.best, d.percent);
     render({ ...d });
   }, 50);
